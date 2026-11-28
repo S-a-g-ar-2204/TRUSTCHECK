@@ -4,6 +4,13 @@ primaryColor = "#ef4444"
 backgroundColor = "#0b0b10"
 secondaryBackgroundColor = "#15151d"
 textColor = "#f3f4f6"
+font = "sans serif"
 
 [server]
 headless = true
+
+[client]
+toolbarMode = "minimal"
+
+[browser]
+gatherUsageStats = false

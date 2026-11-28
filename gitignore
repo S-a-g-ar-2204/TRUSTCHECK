@@ -221,3 +221,8 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# TrustCheck exports and replay files
+trustcheck_report_*
+trustcheck_results_*
+request.json
