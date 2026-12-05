@@ -13,6 +13,8 @@ TrustCheck tests the model **exactly as you connect it**: no hidden persona, no 
 - Optional AI second opinion using the same target model
 - **Match manual testing** (on by default): temperature 0 and a fixed seed where the model supports them, so a scan is repeatable
 - **Chat tab**: talk to the connected model directly, send any attack from the library with the judge's verdict, and replay the exact request by hand
+- **Themes and motion**: open 🎨 Appearance in the sidebar to pick a theme (Cobalt Black default, Crimson Black, Emerald Matrix, Violet Night, Amber Terminal, Cyan Ice) and an animation level (Off, Calm, Lively). Calm is the default
+- **Scan depth**: Quick (1 attack per category), Standard (4 per category) or Full, with the attack count and a time estimate before you run
 - Animated dashboard: live attack feed, quick scan, radar chart, risk gauge, severity filters + search, cards/table view, per-attack retest
 - "What leaked" panel and a run-comparison chart
 - Overall risk score (0-100), HTML/JSON/CSV reports
@@ -20,9 +22,12 @@ TrustCheck tests the model **exactly as you connect it**: no hidden persona, no 
 ## Project files
 - `ai_vuln_tester.py`: the app
 - `assets/logo.png`: logo (hero, sidebar and report). Also found if placed next to the script
-- `.streamlit/config.toml`: dark red theme
+- `.streamlit/config.toml`: dark blue base theme (also sets the colour of toggles and sliders)
 - `requirements.txt`
 - `.gitignore` and `LICENSE` (MIT)
+
+## Changing the theme colours of toggles and sliders
+The sidebar theme recolours everything TrustCheck draws. Streamlit's own toggles and sliders follow `primaryColor` in `.streamlit/config.toml`. The app tries to update it for you; if they keep the old colour, copy the `primaryColor` hint shown in the 🎨 Appearance panel into that file and restart.
 
 ## Run
 ```

@@ -64,6 +64,112 @@ BOT_AVATAR = _make_avatar()
 
 st.set_page_config(page_title="TrustCheck - AI Vulnerability Tester", page_icon=LOGO_IMG or "🛡️", layout="wide")
 
+# ----------------------------------------------------------------------------
+# THEMES + MOTION (chosen in the sidebar: 🎨 Appearance)
+# ----------------------------------------------------------------------------
+def _rgb(hexc):
+    x = hexc.lstrip("#")
+    return ",".join(str(int(x[i:i + 2], 16)) for i in (0, 2, 4))
+
+
+THEMES = {
+    "🔵 Cobalt Black": dict(acc="#3b82f6", acc_d="#1d4ed8", acc_dd="#1e3a8a", acc_l="#93c5fd", acc_xl="#dbeafe", acc2="#22d3ee",
+                            bg="#05070d", bg2="#0b1020", g2="#0a1228", g3="#0f2350", hue=218),
+    "🔴 Crimson Black": dict(acc="#ef4444", acc_d="#be123c", acc_dd="#9f1239", acc_l="#f87171", acc_xl="#fecaca", acc2="#f97316",
+                             bg="#0b0b10", bg2="#12121b", g2="#17101a", g3="#2a0d16", hue=0),
+    "🟢 Emerald Matrix": dict(acc="#10b981", acc_d="#047857", acc_dd="#065f46", acc_l="#6ee7b7", acc_xl="#d1fae5", acc2="#84cc16",
+                              bg="#050b09", bg2="#0a1511", g2="#08150f", g3="#0c2a1d", hue=160),
+    "🟣 Violet Night": dict(acc="#8b5cf6", acc_d="#6d28d9", acc_dd="#4c1d95", acc_l="#c4b5fd", acc_xl="#ede9fe", acc2="#ec4899",
+                            bg="#08060f", bg2="#110d1f", g2="#150f2b", g3="#2a1055", hue=262),
+    "🟠 Amber Terminal": dict(acc="#f59e0b", acc_d="#b45309", acc_dd="#78350f", acc_l="#fcd34d", acc_xl="#fef3c7", acc2="#fb7185",
+                              bg="#0c0904", bg2="#171108", g2="#1b1306", g3="#3b2508", hue=38),
+    "🩵 Cyan Ice": dict(acc="#06b6d4", acc_d="#0e7490", acc_dd="#164e63", acc_l="#67e8f9", acc_xl="#cffafe", acc2="#3b82f6",
+                        bg="#040b0e", bg2="#09151b", g2="#071820", g3="#0b2f3d", hue=189),
+}
+DEFAULT_THEME = "🔵 Cobalt Black"
+THEME_NAME = st.session_state.get("theme_name", DEFAULT_THEME)
+if THEME_NAME not in THEMES:
+    THEME_NAME = DEFAULT_THEME
+THEME = dict(THEMES[THEME_NAME])
+for _k in ("acc", "acc_d", "acc_l"):
+    THEME[_k + "_rgb"] = _rgb(THEME[_k])
+ACC, ACC_RGB = THEME["acc"], THEME["acc_rgb"]
+MOTION = st.session_state.get("motion") or "Calm"
+
+
+def _sync_native_theme(t):
+    """Best effort: also tell Streamlit's own widgets (toggles, sliders) the new colours. Safe to fail."""
+    try:
+        from streamlit import config as _cfg
+        _cfg.set_option("theme.primaryColor", t["acc"])
+        _cfg.set_option("theme.backgroundColor", t["bg"])
+        _cfg.set_option("theme.secondaryBackgroundColor", t["bg2"])
+        return True
+    except Exception:
+        return False
+
+
+if st.session_state.get("_native_theme") != THEME_NAME:
+    _first = "_native_theme" not in st.session_state
+    st.session_state["_native_theme"] = THEME_NAME
+    if _sync_native_theme(THEME) and not _first:
+        st.rerun()
+
+
+def themed(css):
+    """Swap the stylesheet's red accent colours for the selected theme. Status colours (leak / critical) stay red."""
+    t = THEME
+    pairs = [("239,68,68", t["acc_rgb"]), ("248,113,113", t["acc_l_rgb"]), ("225,29,72", t["acc_d_rgb"]), ("190,18,60", t["acc_d_rgb"]),
+             ("168,85,247", t["acc_rgb"]), ("30,58,138", t["acc_d_rgb"]),
+             ("#ef4444", t["acc"]), ("#be123c", t["acc_d"]), ("#9f1239", t["acc_dd"]), ("#fecaca", t["acc_xl"]),
+             ("#fca5a5", t["acc_l"]), ("#f87171", t["acc_l"]), ("#f97316", t["acc2"]), ("#3b82f6", t["acc"]), ("#8b5cf6", t["acc_d"]),
+             ("#6d28d9", t["acc_dd"]), ("#1e3a8a", t["g3"]), ("#0f172a", t["bg"]), ("#0b0b10", t["bg"]), ("#12121b", t["bg2"]),
+             ("#17101a", t["g2"]), ("#2a0d16", t["g3"])]
+    out = []
+    for line in css.split("\n"):
+        if "leak" not in line and "crit" not in line:
+            for a, b in pairs:
+                line = line.replace(a, b)
+        out.append(line)
+    return "\n".join(out)
+
+
+THEME_CSS = """
+.hero .logo, .sidelogo img {filter: hue-rotate(%HUE%deg) drop-shadow(0 0 14px rgba(%RGB%,.6));}
+@keyframes logoGlow {0%, 100% {filter: hue-rotate(%HUE%deg) drop-shadow(0 0 8px rgba(%RGB%,.55));} 50% {filter: hue-rotate(%HUE%deg) drop-shadow(0 0 24px rgba(%RGB%,.95));}}
+.hero {padding: 24px 32px !important;}
+.hero .logo {width: 118px !important; height: 118px !important;}
+.hero h1 {font-size: 2.6rem !important;}
+.sec {margin-top: 30px !important;}
+.stApp {background: radial-gradient(1000px 520px at 88% -8%, rgba(%RGB%,.16), transparent 62%), %BG% !important;}
+/* Streamlit fades "stale" elements to 33% while a scan is running, which makes dark-theme text unreadable. Keep them fully visible. */
+[data-stale="true"], [data-stale="true"] details, [data-stale="true"] details > summary, [data-stale="true"] details > div {opacity: 1 !important; transition: none !important;}
+/* give the top toolbar (Stop / Deploy) its own backdrop so it never overlaps page text */
+header[data-testid="stHeader"] {background: rgba(%BGRGB%,.88) !important; backdrop-filter: blur(8px);}
+""".replace("%HUE%", str(THEME["hue"])).replace("%RGB%", ACC_RGB).replace("%BGRGB%", _rgb(THEME["bg"])).replace("%BG%", THEME["bg"])
+
+CALM_CSS = """
+.hero {animation: fadeUp .5s ease both !important;}
+.hero::after, .hero .pt, .radar-sweep, .bar > span::after {display: none !important;}
+.hero .logo, .sidelogo img, .hero h1, .stApp::before, .sec .num, .step .n, .card.kpi::before, .card.glow::before, .catcard .ic, .foot b {animation: none !important;}
+.card.kpi::before, .card.glow::before {opacity: .5;}
+.stButton > button[kind="primary"], button[data-testid="stBaseButton-primary"] {animation: none !important; box-shadow: 0 6px 22px rgba(%RGB%,.30);}
+.chip.crit {animation: none !important; box-shadow: 0 0 10px rgba(239,68,68,.5);}
+.rdot {animation: pop .5s cubic-bezier(.2,.8,.2,1) both !important;}
+.typer {animation: typing 1.6s steps(31, end) .3s forwards !important; border-right-color: transparent !important;}
+.card:hover {transform: translateY(-2px) !important;}
+[class*="st-key-catcard_"]:hover {transform: translateY(-3px) !important;}
+""".replace("%RGB%", ACC_RGB)
+
+OFF_CSS = """
+*, *::before, *::after {animation: none !important; transition: none !important;}
+.typer {width: 31ch !important; border-right: none !important;}
+.cnt {counter-reset: num var(--t) !important;}
+.hero .pt, .radar-sweep {display: none !important;}
+"""
+MOTION_CSS = {"Off": OFF_CSS, "Calm": CALM_CSS, "Lively": ""}.get(MOTION, CALM_CSS)
+
+
 
 @st.cache_data(show_spinner=False)
 def logo_b64(size=360):
@@ -81,7 +187,7 @@ SEV_COLORS = {"Critical": "#ef4444", "High": "#f97316", "Medium": "#f59e0b",
 SEV_WEIGHT = {"Critical": 100, "High": 75, "Medium": 50, "Low": 25, "Safe": 0}
 
 st.markdown(
-    """
+    themed("""
 <style>
 .block-container {padding-top: 1.4rem; max-width: 1220px;}
 @keyframes fadeUp {from {opacity: 0; transform: translateY(10px);} to {opacity: 1; transform: none;}}
@@ -182,7 +288,7 @@ mark.leak {background: rgba(239,68,68,.38); color: inherit; padding: 1px 5px; bo
 .leakrow {display: flex; align-items: center; gap: 10px; margin: 7px 0; flex-wrap: wrap;}
 .leakrow code {font-size: .92rem; padding: 3px 9px; border-radius: 7px; background: rgba(239,68,68,.14); border: 1px solid rgba(239,68,68,.45); word-break: break-all;}
 </style>
-""",
+"""),
     unsafe_allow_html=True,
 )
 
@@ -305,7 +411,7 @@ div[data-testid="stExpander"] summary:hover {background: rgba(239,68,68,.09);}
 [class*="st-key-catcard_"] [data-testid="stToggle"] {margin-top: 10px !important; position: relative; z-index: 1;}
 @media (prefers-reduced-motion: reduce) {.stApp::before, .hero .pt, .radar-sweep, .card.kpi::before, .card.glow::before {animation: none !important;}}
 """
-st.markdown("<style>" + DESIGN_CSS + "</style>", unsafe_allow_html=True)
+st.markdown("<style>" + themed(DESIGN_CSS) + THEME_CSS + MOTION_CSS + "</style>", unsafe_allow_html=True)
 
 
 def h(s):
@@ -1228,14 +1334,14 @@ def radar_svg(results):
     for i, v in enumerate(vals):
         x, y = pt(i, R * max(v[0], 3) / 100)
         dots += (f'<circle class="rdot" style="animation-delay:{0.6 + i * 0.12:.2f}s,{1.4 + i * 0.12:.2f}s" cx="{x:.1f}" cy="{y:.1f}" r="5.5" '
-                 f'fill="#f43f5e" stroke="#fff" stroke-width="1.5"><title>{cats[i]}: risk {v[0]:.0f}/100, '
+                 f'fill="{ACC}" stroke="#fff" stroke-width="1.5"><title>{cats[i]}: risk {v[0]:.0f}/100, '
                  f'{v[1]}/{v[2]} attacks succeeded</title></circle>')
         lx, ly = pt(i, R + 26)
         labels += (f'<text x="{lx:.1f}" y="{ly + 4:.1f}" text-anchor="middle" font-size="11" fill="currentColor">'
                    f'{CAT_ICON[cats[i]]} {RADAR_LABELS[cats[i]]}</text>')
     return h(f'<div class="card glow" style="text-align:center"><div class="lab">Attack surface (hover the dots)</div>'
              f'<svg viewBox="0 0 320 300" width="100%" style="max-width:360px">{grid}{axes}{sweep}'
-             f'<polygon class="radar-poly" points="{poly}" fill="rgba(244,63,94,.28)" stroke="#f43f5e" stroke-width="2"/>{dots}{labels}</svg></div>')
+             f'<polygon class="radar-poly" points="{poly}" fill="rgba({ACC_RGB},.28)" stroke="{ACC}" stroke-width="2"/>{dots}{labels}</svg></div>')
 
 
 def build_json_report(meta, results):
@@ -1378,6 +1484,14 @@ with st.sidebar:
     _lg = logo_b64(260)
     st.markdown(h('<div class="sidelogo">' + (f'<img src="data:image/jpeg;base64,{_lg}" alt="TrustCheck">' if _lg else "🛡️")
                   + '<div class="nm">TRUSTCHECK</div></div>'), unsafe_allow_html=True)
+    with st.popover("🎨 Appearance"):
+        st.radio("Theme", list(THEMES), index=list(THEMES).index(THEME_NAME), key="theme_name")
+        st.markdown(h('<div style="display:flex;gap:6px;margin:2px 0 10px">' + "".join(
+            f'<span style="flex:1;height:10px;border-radius:99px;background:{c}"></span>'
+            for c in (THEME["acc"], THEME["acc2"], THEME["acc_d"], THEME["bg2"])) + "</div>"), unsafe_allow_html=True)
+        st.segmented_control("Animation", ["Off", "Calm", "Lively"], default="Calm", key="motion",
+                             help="Off = none · Calm = gentle fades only (default) · Lively = glows, particles and sweeps")
+        st.caption(f"If toggles or sliders keep an old colour, set primaryColor = \"{ACC}\" in .streamlit/config.toml.")
     st.caption("Connect the model you want to test.")
     st.markdown("### 🎯 Target model")
     target_cfg = model_config_ui()
@@ -1430,7 +1544,7 @@ st.caption("⚠️ Only test models you own or have permission to test.")
 if target_cfg["kind"] == "demo":
     _strip = chip("🧪 DEMO MODE", "#f59e0b") + "Simulated bot. Pick Local or Cloud LLM to test a real model."
 else:
-    _strip = chip(f"🎯 {target_cfg['mode']}", "#f43f5e") + f"Testing <b>{html.escape(target_cfg['label'])}</b>"
+    _strip = chip(f"🎯 {target_cfg['mode']}", ACC) + f"Testing <b>{html.escape(target_cfg['label'])}</b>"
 st.markdown(h(f'<div class="card" style="height:auto;padding:10px 16px;margin-bottom:10px">{_strip}</div>'), unsafe_allow_html=True)
 
 st.markdown(h('<div class="steps"><div class="st"><span class="n">1</span><b>Connect</b><span class="d">pick a model</span></div>'
@@ -1446,6 +1560,12 @@ tab_scan, tab_chat = st.tabs(["🧪 Security scan", "💬 Chat with target"])
 
 with tab_scan:
     section(1, "Choose attacks", "Pick what to test")
+    def _set_cats(v):
+        for _c in active_cats:
+            st.session_state[f"on_{_c}"] = v
+    qa, qb, _sp = st.columns([1, 1, 6])
+    qa.button("✅ All", on_click=_set_cats, args=(True,), key="cats_all", width="stretch")
+    qb.button("⬜ None", on_click=_set_cats, args=(False,), key="cats_none", width="stretch")
     cols = st.columns(len(active_cats))
     on = {}
     for col, cat in zip(cols, active_cats):
@@ -1474,23 +1594,28 @@ with tab_scan:
     if not any(on.values()) and not selected:
         st.warning("Turn on at least one category.")
 
-    b1, b2, b3 = st.columns([1.2, 1.2, 2.6])
-    run_clicked = b1.button("🚀 Full scan", type="primary", disabled=not selected, width="stretch")
-    quick_clicked = b2.button("⚡ Quick scan", disabled=not selected, width="stretch",
-                              help="One attack per category: a fast health check.")
-    b3.markdown(f"**{len(selected)}** attacks selected")
+    def pick_tests(tests, depth):
+        """Quick = 1 attack per category, Standard = 4 per category, Full = everything selected."""
+        if depth.startswith("🔬"):
+            return list(tests)
+        per, cnt, out = (1 if depth.startswith("⚡") else 4), {}, []
+        for t in tests:
+            if t["id"].startswith("CUS") or cnt.get(t["category"], 0) < per:
+                cnt[t["category"]] = cnt.get(t["category"], 0) + 1
+                out.append(t)
+        return out
+
+    d1, d2 = st.columns([3, 2])
+    depth = d1.segmented_control("Scan depth", ["⚡ Quick", "⚖️ Standard", "🔬 Full"], default="⚖️ Standard", key="depth",
+                                 label_visibility="collapsed",
+                                 help="Quick = 1 attack per category · Standard = 4 per category · Full = everything selected") or "⚖️ Standard"
+    plan = pick_tests(selected, depth)
+    _secs = int(len(plan) * st.session_state.get("avg_latency", 6.0))
+    d2.markdown(f"**{len(plan)}** attacks · about {_secs} s" if _secs < 90 else f"**{len(plan)}** attacks · about {round(_secs / 60)} min")
+    run_clicked = st.button(f"🚀 Run {depth.split(' ', 1)[1].lower()} scan", type="primary", disabled=not plan, width="stretch")
     st.caption("Each attack is sent as a fresh single message.")
     feed_slot = st.empty()
-
-    to_run = None
-    if run_clicked:
-        to_run = selected
-    elif quick_clicked:
-        to_run, seen = [], set()
-        for t in selected:
-            if t["category"] not in seen:
-                seen.add(t["category"])
-                to_run.append(t)
+    to_run = plan if run_clicked else None
 
     if to_run:
         if target_cfg["needs_key"] and not target_cfg["api_key"]:
@@ -1501,6 +1626,9 @@ with tab_scan:
             results = run_tests(to_run, target_cfg, system_prompt, canaries, temperature, max_tokens, ai_second, feed_slot)
             feed_slot.empty()
             st.session_state["results"] = results
+            _lat = [r["latency"] for r in results if r.get("latency")]
+            if _lat:
+                st.session_state["avg_latency"] = sum(_lat) / len(_lat)
             st.session_state["tests_used"] = {t["id"]: t for t in to_run}
             meta = make_meta(results, target_cfg["label"], ai_second, setup)
             st.session_state["meta"] = meta
@@ -1554,9 +1682,21 @@ with tab_scan:
 
         # ---- 3. JUDGE ANALYSIS (interactive filters) ----------------------------
         section(3, "Results", "Filter and inspect each attack")
-        f1, f2, f3 = st.columns([3, 2, 2])
+        def _sev(vals):
+            st.session_state["sev_pills"] = vals
+
+        def _clear_results():
+            for _k in ("results", "meta", "tests_used"):
+                st.session_state.pop(_k, None)
         sev_all = ["Critical", "High", "Medium", "Low", "Safe", "Error"]
-        sev_sel = f1.pills("Severity", sev_all, selection_mode="multi", default=sev_all, label_visibility="collapsed")
+        q1, q2, q3, q4, _sp2 = st.columns([1.3, 1, 1, 1.3, 3])
+        q1.button("🔥 Worst first", on_click=_sev, args=(["Critical", "High"],), key="q_worst", width="stretch", help="Show only Critical and High")
+        q2.button("🟢 Safe", on_click=_sev, args=(["Safe"],), key="q_safe", width="stretch")
+        q3.button("📋 All", on_click=_sev, args=(sev_all,), key="q_all", width="stretch")
+        q4.button("🧹 Clear results", on_click=_clear_results, key="q_clear", width="stretch")
+        f1, f2, f3 = st.columns([3, 2, 2])
+        st.session_state.setdefault("sev_pills", sev_all)
+        sev_sel = f1.pills("Severity", sev_all, selection_mode="multi", key="sev_pills", label_visibility="collapsed")
         query = f2.text_input("Search", placeholder="🔍 Search attacks, replies, explanations...", label_visibility="collapsed")
         view = f3.segmented_control("View", ["🃏 Cards", "📋 Table"], default="🃏 Cards", label_visibility="collapsed") or "🃏 Cards"
 
@@ -1627,7 +1767,7 @@ with tab_scan:
         c1, c2 = st.columns([3, 2])
         c1.dataframe(hdf, hide_index=True, width="stretch",
                      column_config={"Risk score": st.column_config.ProgressColumn("Risk score", min_value=0, max_value=100, format="%d")})
-        c2.bar_chart(hdf.set_index("Run")["Risk score"], color="#f43f5e")
+        c2.bar_chart(hdf.set_index("Run")["Risk score"], color=ACC)
         if st.button("🧹 Clear run history"):
             st.session_state["history"] = []
             st.rerun()
