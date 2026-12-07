@@ -201,15 +201,26 @@ section[data-testid="stSidebar"] .stMarkdown {{
 .tc-topbar-logo {{
   width: 44px;
   height: 44px;
-  border-radius: 12px;
-  background: linear-gradient(145deg, var(--tc-acc), var(--tc-acc2));
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  padding: 0;
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  box-shadow: 0 2px 10px color-mix(in srgb, var(--tc-acc) 40%, transparent);
+  overflow: hidden;
 }}
-.tc-topbar-logo svg {{ width: 24px; height: 24px; display: block; }}
+.tc-topbar-logo img,
+.tc-topbar-logo svg {{
+  width: 100%;
+  height: 100%;
+  display: block;
+  border: none;
+  border-radius: 0;
+  object-fit: contain;
+}}
 .tc-topbar-text {{
   display: flex;
   flex-direction: column;
