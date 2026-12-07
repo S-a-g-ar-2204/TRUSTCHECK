@@ -185,11 +185,11 @@ section[data-testid="stSidebar"] .stMarkdown {{
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding: 14px 22px;
+  padding: 16px 22px;
   margin: -1rem -1rem 1.25rem -1rem;
   background: linear-gradient(180deg, var(--tc-panel) 0%, color-mix(in srgb, var(--tc-panel) 92%, var(--tc-bg)) 100%);
   border-bottom: 1px solid var(--tc-border);
-  min-height: 68px;
+  min-height: 76px;
 }}
 .tc-topbar-left {{
   display: flex;
@@ -199,26 +199,44 @@ section[data-testid="stSidebar"] .stMarkdown {{
   flex: 1 1 auto;
 }}
 .tc-topbar-logo {{
-  width: 40px;
-  height: 40px;
-  border-radius: 11px;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
   background: linear-gradient(145deg, var(--tc-acc), var(--tc-acc2));
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  box-shadow: 0 2px 8px color-mix(in srgb, var(--tc-acc) 35%, transparent);
+  box-shadow: 0 2px 10px color-mix(in srgb, var(--tc-acc) 40%, transparent);
 }}
-.tc-topbar-logo svg {{ width: 20px; height: 20px; }}
+.tc-topbar-logo svg {{ width: 24px; height: 24px; display: block; }}
+.tc-topbar-text {{
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}}
 .tc-topbar-title {{
   font-family: var(--tc-ui);
-  font-size: 1.15rem;
-  font-weight: 650;
+  font-size: 1.35rem;
+  font-weight: 750;
   color: var(--tc-text);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  letter-spacing: -0.02em;
+  letter-spacing: 0.08em;
+  line-height: 1.15;
+}}
+.tc-topbar-sub {{
+  font-family: var(--tc-body);
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--tc-muted);
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.2;
 }}
 .tc-topbar-right {{
   display: flex;
@@ -489,14 +507,30 @@ section[data-testid="stSidebar"] .stMarkdown {{
 .tc-brand {{
   display: flex;
   align-items: center;
-  gap: 11px;
-  padding: 6px 0 14px 0;
+  gap: 12px;
+  padding: 8px 0 16px 0;
+}}
+.tc-brand-text {{
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
 }}
 .tc-brand-name {{
   font-family: var(--tc-ui);
-  font-weight: 700;
-  font-size: 1.08rem;
-  letter-spacing: -0.02em;
+  font-weight: 750;
+  font-size: 1.05rem;
+  letter-spacing: 0.1em;
+  color: var(--tc-text);
+  line-height: 1.15;
+}}
+.tc-brand-sub {{
+  font-family: var(--tc-body);
+  font-size: 0.7rem;
+  font-weight: 500;
+  color: var(--tc-muted);
+  letter-spacing: 0.01em;
+  line-height: 1.2;
 }}
 
 .tc-foot {{

@@ -29,7 +29,12 @@ try:
     ICON = Image.open(ASSETS / "logo.png")
 except Exception:  # the logo file is optional
     ICON = None
-st.set_page_config(page_title="TrustCheck", page_icon=ICON, layout="wide", initial_sidebar_state="expanded")
+st.set_page_config(
+    page_title="TrustCheck — AI model security testing",
+    page_icon=ICON,
+    layout="wide",
+    initial_sidebar_state="expanded",
+)
 
 # ------------------------------------------------------------------ theme
 theme_name = st.session_state.get("theme_name", DEFAULT_THEME)

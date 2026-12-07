@@ -4,22 +4,34 @@ from __future__ import annotations
 from trustcheck.theme import SEV_COLOR
 
 
-def brand(theme: dict, size: int = 28) -> str:
+def _logo_svg() -> str:
+    """Shield + check mark used in sidebar and top bar."""
+    return """
+<svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <path d="M24 6 L38 12 V24 C38 32.5 31.5 39.5 24 43 C16.5 39.5 10 32.5 10 24 V12 Z"
+        stroke="#fff" stroke-width="2.4" stroke-linejoin="round"/>
+  <path d="M16.5 24.5 L21.5 29.5 L32 18"
+        stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
+"""
+
+
+def brand(theme: dict, size: int = 34) -> str:
     return f"""
 <div class="tc-brand">
   <div class="tc-topbar-logo" style="width:{size}px;height:{size}px">
-    <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <path d="M9 12.5l2 2 4.5-4.5" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-      <circle cx="12" cy="12" r="9" stroke="#fff" stroke-width="1.6" opacity="0.9"/>
-    </svg>
+    {_logo_svg()}
   </div>
-  <span class="tc-brand-name">TrustCheck</span>
+  <div class="tc-brand-text">
+    <div class="tc-brand-name">TRUSTCHECK</div>
+    <div class="tc-brand-sub">AI model security testing</div>
+  </div>
 </div>
 """
 
 
 def top_bar(theme: dict, label: str, connected: bool, mode: str) -> str:
-    """Fixed alignment: left = logo + title, right = status badge."""
+    """Left: logo + TRUSTCHECK + subtitle. Right: connection status badge."""
     dot = "#22c55e" if connected else "#eab308"
     mode_short = (mode or "—").replace(" LLM", "").strip() or "—"
     safe_label = (label or "no model").replace("<", "&lt;").replace(">", "&gt;")
@@ -27,12 +39,12 @@ def top_bar(theme: dict, label: str, connected: bool, mode: str) -> str:
 <div class="tc-topbar">
   <div class="tc-topbar-left">
     <div class="tc-topbar-logo">
-      <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <path d="M9 12.5l2 2 4.5-4.5" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-        <circle cx="12" cy="12" r="9" stroke="#fff" stroke-width="1.6" opacity="0.9"/>
-      </svg>
+      {_logo_svg()}
     </div>
-    <span class="tc-topbar-title">AI model security testing</span>
+    <div class="tc-topbar-text">
+      <div class="tc-topbar-title">TRUSTCHECK</div>
+      <div class="tc-topbar-sub">AI model security testing</div>
+    </div>
   </div>
   <div class="tc-topbar-right">
     <div class="tc-badge" title="{safe_label}">
