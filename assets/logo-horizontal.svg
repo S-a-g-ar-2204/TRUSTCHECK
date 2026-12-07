@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 262 64" role="img" aria-label="TrustCheck">
+<style>.t{fill:#0e1116}@media (prefers-color-scheme:dark){.t{fill:#e7eaee}}</style>
+<g><defs><clipPath id="hl"><rect width="32" height="64"/></clipPath><clipPath id="hr"><rect x="32" width="32" height="64"/></clipPath></defs><path clip-path="url(#hl)" fill="#2a60c6" fill-rule="evenodd" d="M32 3.5 L55.5 12 V33 L32 60.5 L8.5 33 V12 Z M17.95 33.05 L28.68 43.78 L46.63 24.37 L42.37 20.43 L28.52 35.42 L22.05 28.95 Z"/><path clip-path="url(#hr)" fill="#4c8dff" fill-rule="evenodd" d="M32 3.5 L55.5 12 V33 L32 60.5 L8.5 33 V12 Z M17.95 33.05 L28.68 43.78 L46.63 24.37 L42.37 20.43 L28.52 35.42 L22.05 28.95 Z"/></g>
+<text x="78" y="43" font-family="Inter,'Segoe UI',Helvetica,Arial,sans-serif" font-size="32" font-weight="600" letter-spacing="-0.5"><tspan class="t">Trust</tspan><tspan fill="#4c8dff">Check</tspan></text>
+</svg>

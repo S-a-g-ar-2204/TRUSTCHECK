@@ -2,3 +2,4 @@ streamlit>=1.50
 requests>=2.31
 pandas>=2.0
 pillow>=10.0
+jinja2>=3.1
