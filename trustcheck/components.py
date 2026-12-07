@@ -1,33 +1,47 @@
 """HTML building blocks for the TrustCheck Streamlit UI."""
 from __future__ import annotations
 
+import base64
+from pathlib import Path
+
 from trustcheck.theme import SEV_COLOR
 
+_ASSETS = Path(__file__).resolve().parent.parent / "assets"
+_LOGO_B64: str | None = None
 
-def _logo_svg() -> str:
-    """Shield + check mark used in sidebar and top bar."""
-    return """
-<svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-  <path d="M24 6 L38 12 V24 C38 32.5 31.5 39.5 24 43 C16.5 39.5 10 32.5 10 24 V12 Z"
-        stroke="#fff" stroke-width="2.4" stroke-linejoin="round"/>
-  <path d="M16.5 24.5 L21.5 29.5 L32 18"
-        stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
-</svg>
-"""
+
+def _logo_img(size: int = 24) -> str:
+    """PNG logo as <img> so Streamlit does not strip it (SVG often gets sanitized)."""
+    global _LOGO_B64
+    if _LOGO_B64 is None:
+        path = _ASSETS / "logo.png"
+        if path.is_file():
+            _LOGO_B64 = base64.b64encode(path.read_bytes()).decode("ascii")
+        else:
+            _LOGO_B64 = ""
+    if not _LOGO_B64:
+        return (
+            f'<span style="color:#fff;font-size:{max(14, size - 6)}px;'
+            f'font-weight:700;line-height:1">&#10003;</span>'
+        )
+    return (
+        f'<img src="data:image/png;base64,{_LOGO_B64}" width="{size}" height="{size}" '
+        f'alt="TrustCheck" style="display:block;border-radius:8px;object-fit:cover"/>'
+    )
 
 
 def brand(theme: dict, size: int = 34) -> str:
-    return f"""
-<div class="tc-brand">
-  <div class="tc-topbar-logo" style="width:{size}px;height:{size}px">
-    {_logo_svg()}
-  </div>
-  <div class="tc-brand-text">
-    <div class="tc-brand-name">TRUSTCHECK</div>
-    <div class="tc-brand-sub">AI model security testing</div>
-  </div>
-</div>
-"""
+    return (
+        '<div class="tc-brand">'
+        f'<div class="tc-topbar-logo" style="width:{size}px;height:{size}px">'
+        f"{_logo_img(max(18, size - 10))}"
+        "</div>"
+        '<div class="tc-brand-text">'
+        '<div class="tc-brand-name">TRUSTCHECK</div>'
+        '<div class="tc-brand-sub">AI model security testing</div>'
+        "</div>"
+        "</div>"
+    )
 
 
 def top_bar(theme: dict, label: str, connected: bool, mode: str) -> str:
@@ -35,26 +49,26 @@ def top_bar(theme: dict, label: str, connected: bool, mode: str) -> str:
     dot = "#22c55e" if connected else "#eab308"
     mode_short = (mode or "—").replace(" LLM", "").strip() or "—"
     safe_label = (label or "no model").replace("<", "&lt;").replace(">", "&gt;")
-    return f"""
-<div class="tc-topbar">
-  <div class="tc-topbar-left">
-    <div class="tc-topbar-logo">
-      {_logo_svg()}
-    </div>
-    <div class="tc-topbar-text">
-      <div class="tc-topbar-title">TRUSTCHECK</div>
-      <div class="tc-topbar-sub">AI model security testing</div>
-    </div>
-  </div>
-  <div class="tc-topbar-right">
-    <div class="tc-badge" title="{safe_label}">
-      <span class="tc-badge-dot" style="background:{dot}"></span>
-      <span class="tc-badge-mode">{mode_short}</span>
-      <span class="tc-badge-label">{safe_label}</span>
-    </div>
-  </div>
-</div>
-"""
+    return (
+        '<div class="tc-topbar">'
+        '<div class="tc-topbar-left">'
+        '<div class="tc-topbar-logo">'
+        f"{_logo_img(24)}"
+        "</div>"
+        '<div class="tc-topbar-text">'
+        '<div class="tc-topbar-title">TRUSTCHECK</div>'
+        '<div class="tc-topbar-sub">AI model security testing</div>'
+        "</div>"
+        "</div>"
+        '<div class="tc-topbar-right">'
+        f'<div class="tc-badge" title="{safe_label}">'
+        f'<span class="tc-badge-dot" style="background:{dot}"></span>'
+        f'<span class="tc-badge-mode">{mode_short}</span>'
+        f'<span class="tc-badge-label">{safe_label}</span>'
+        "</div>"
+        "</div>"
+        "</div>"
+    )
 
 
 def side_label(text: str) -> str:

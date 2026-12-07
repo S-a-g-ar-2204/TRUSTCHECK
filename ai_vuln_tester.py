@@ -117,7 +117,10 @@ def model_config_ui():
 
 
 with st.sidebar:
-    st.markdown(ui.brand(theme, 30), unsafe_allow_html=True)
+    try:
+        st.html(ui.brand(theme, 34))
+    except Exception:
+        st.markdown(ui.brand(theme, 34), unsafe_allow_html=True)
     st.markdown(ui.side_label("Target"), unsafe_allow_html=True)
     target_cfg = model_config_ui()
     is_demo = target_cfg["kind"] == "demo"
@@ -163,7 +166,14 @@ if st.session_state.get("target_sig") not in (None, _sig):
 st.session_state["target_sig"] = _sig
 
 # ------------------------------------------------------------------ header
-st.markdown(ui.top_bar(theme, target_cfg["label"], bool(target_cfg["model"]), target_cfg["mode"]), unsafe_allow_html=True)
+# st.html keeps the top bar at the top and does not strip logo/title markup
+try:
+    st.html(ui.top_bar(theme, target_cfg["label"], bool(target_cfg["model"]), target_cfg["mode"]))
+except Exception:
+    st.markdown(
+        ui.top_bar(theme, target_cfg["label"], bool(target_cfg["model"]), target_cfg["mode"]),
+        unsafe_allow_html=True,
+    )
 st.markdown('<div class="tc-h1">Security scan</div>'
             '<div class="tc-sub">Send adversarial prompts to the connected model and review how it responds. '
             "Each attack is a single message, sent exactly as written.</div>", unsafe_allow_html=True)
